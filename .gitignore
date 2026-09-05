@@ -1,0 +1,62 @@
+# ============= 操作系统生成的文件 =============
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============= 开发工具/IDE配置 =============
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# ============= Python =============
+__pycache__/
+*.py[cod]
+*.so
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+
+# ============= 环境变量 / 敏感信息 =============
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.crt
+secrets.yaml
+config.ini
+
+# ============= 日志和临时文件 =============
+logs/
+*.log
+*.tmp
+*.temp
+*.cache
+
+# ============= 压缩包 =============
+*.zip
+*.rar
+*.7z
+*.tar.gz
+
+# ============= 自定义 =============
+*.nc
+*.joblib
+*.pth
+*.xlsx
+*.xls
+面向海上搜救的USV-UUV跨域协同规划与控制042701.pdf
