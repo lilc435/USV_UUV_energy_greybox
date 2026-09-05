@@ -12,7 +12,11 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score, m
 from greybox_model import WhiteBoxModel, USV_PARAMS, UUV_PARAMS
 from tune_hyperparameters import AutoGreyBoxModel, OptimizedEnergyDataset
 
-def train_with_excel_params(vehicle_type, data_file, param_excel, final_epochs=50):
+"""
+训练模块：使用最优超参数训练灰箱模型，并在验证集上进行评价
+"""
+
+def train_with_excel_params(vehicle_type, data_file, param_excel, final_epochs=100):
     if not os.path.exists(param_excel):
         raise FileNotFoundError(f"未找到超参数配置文件 {param_excel}，请先运行调参脚本！")
         
@@ -51,8 +55,9 @@ def train_with_excel_params(vehicle_type, data_file, param_excel, final_epochs=5
     
     # 调度器与早停
     scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.1, patience=5)
-    early_stop_patience = 10 
-    patience_counter = 0     
+    early_stop_patience = 20
+    min_delta = 1e-4          # 相对改善阈值：验证损失需比历史最优再降 0.01% 才算改善
+    patience_counter = 0
 
     best_val_loss = float('inf')
     save_path = f"best_{vehicle_type}_greybox_optimized.pth"
@@ -85,24 +90,24 @@ def train_with_excel_params(vehicle_type, data_file, param_excel, final_epochs=5
         val_mse = val_loss / len(val_loader.dataset)
         val_rmse = math.sqrt(val_mse)
         
-        # 打印当前进度
-        print(f"  Epoch [{epoch+1:03d}/{final_epochs:03d}] | 训练 Loss: {train_mse:.4f} | 验证 Loss: {val_mse:.4f} | RMSE: {val_rmse:.2f} kJ")
-            
         # 1. 调度器更新
         scheduler.step(val_mse)
-        
-        # 2. 保存最佳模型与早停计数
-        if val_mse < best_val_loss:
+
+        # 2. 保存最佳模型与早停计数（改善需超过 min_delta，避免平台期抖动反复重置计数）
+        if val_mse < best_val_loss * (1.0 - min_delta):
             best_val_loss = val_mse
             torch.save(model.state_dict(), save_path)
-            patience_counter = 0  
+            patience_counter = 0
         else:
             patience_counter += 1
-            
+
+        # 打印进度（含早停计数）
+        print(f"  Epoch [{epoch+1:03d}/{final_epochs:03d}] | 训练 Loss: {train_mse:.4f} | 验证 Loss: {val_mse:.4f} | RMSE: {val_rmse:.2f} kJ | 早停: {patience_counter}/{early_stop_patience}")
+
         # 3. 触发早停判断
         if patience_counter >= early_stop_patience:
             print(f"  [早停触发] 验证集连续 {early_stop_patience} 轮未改善，提前结束训练。")
-            break  
+            break
         
     print(f"\n{vehicle_type} 模型训练完毕！最优权重已存至: {save_path}")
     
@@ -175,5 +180,5 @@ if __name__ == "__main__":
     param_excel = "best_hyperparameters.xlsx"
     
     # 顺序执行，自动输出两张评价表
-    train_with_excel_params('USV', data_file, param_excel, final_epochs=50)
-    train_with_excel_params('UUV', data_file, param_excel, final_epochs=50)
+    train_with_excel_params('USV', data_file, param_excel, final_epochs=100)
+    train_with_excel_params('UUV', data_file, param_excel, final_epochs=100)

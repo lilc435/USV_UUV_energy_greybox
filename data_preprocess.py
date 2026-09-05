@@ -4,6 +4,10 @@ import os
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
+"""
+数据预处理模块：标准化和划分训练集、验证集、测试集
+"""
+
 def standardize_and_split(input_file, vehicle_type):
     print(f"\n开始处理 {vehicle_type} 数据集...")
     

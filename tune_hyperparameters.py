@@ -10,6 +10,10 @@ import os
 # 从基础模型文件中导入白箱和配置参数
 from greybox_model import WhiteBoxModel, USV_PARAMS, UUV_PARAMS
 
+"""
+自动化灰箱模型超参数调优模块：使用 Optuna 进行贝叶斯优化
+"""
+
 # 动态构建黑箱网络
 class TunableBlackBoxModel(nn.Module):
     def __init__(self, input_dim, n_layers, hidden_dims):
